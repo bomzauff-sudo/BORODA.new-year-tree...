@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для Лены ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ overflow:hidden;
+ background:radial-gradient(ellipse at center,#10251d,#000);
+ font-family:Arial,sans-serif;
+}
+canvas{width:100vw;height:100vh;display:block}
+</style>
+</head>
+<body>
+<canvas id="tree"></canvas>
+<script>
+const c=document.getElementById("tree");
+const ctx=c.getContext("2d");
+let w,h,start=0;
+const stars=[];
+const symbols="01✦✧◆◇";
+const rand=(a,b)=>a+Math.random()*(b-a);
+
+function resize(){
+ const d=devicePixelRatio||1;
+ w=innerWidth;h=innerHeight;
+ c.width=w*d;c.height=h*d;
+ ctx.setTransform(d,0,0,d,0,0);
+}
+resize();
+onresize=resize;
+
+for(let i=0;i<150;i++){
+ stars.push({
+  x:Math.random(),y:Math.random(),
+  s:rand(1,2.5),p:rand(0,7)
+ });
+}
+
+const particles=[];
+for(let i=0;i<2200;i++){
+ let y=Math.random();
+ particles.push({
+  y,
+  x:rand(-1,1)*y,
+  s:rand(7,12),
+  symbol:symbols[Math.floor(rand(0,symbols.length))],
+  p:rand(0,7)
+ });
+}
+
+function smooth(x){
+ x=Math.max(0,Math.min(1,x));
+ return x*x*(3-2*x);
+}
+
+function draw(ms){
+ if(!start)start=ms;
+ let time=(ms-start)/1000;
+ ctx.clearRect(0,0,w,h);
+
+ // Звёздное небо
+ stars.forEach(a=>{
+  let glow=.3+.7*Math.sin(time*2+a.p);
+  ctx.fillStyle=`rgba(255,225,140,${glow})`;
+  ctx.beginPath();
+  ctx.arc(a.x*w,a.y*h,a.s,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ const cx=w/2;
+ const top=h*.13;
+ const height=h*.48;
+ const width=Math.min(w*.44,250);
+
+ // Постепенное появление ёлки
+ let progress=smooth((time-.8)/3);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(0,top-55,w,progress*height+65);
+ ctx.clip();
+
+ particles.forEach(a=>{
+  let px=cx+a.x*width;
+  let py=top+a.y*height;
+  let glow=.5+.5*Math.sin(time*3+a.p);
+  ctx.fillStyle=`rgba(30,255,140,${.35+glow*.65})`;
+  ctx.font=`${a.s}px monospace`;
+  ctx.shadowBlur=10;
+  ctx.shadowColor="#00ff88";
+  ctx.fillText(a.symbol,px,py);
+ });
+ ctx.shadowBlur=0;
+
+ // Золотая гирлянда
+ ctx.globalAlpha=smooth((time-3.1)/2);
+ ctx.beginPath();
+ for(let i=0;i<500;i++){
+  let y=i/499;
+  let angle=y*9*Math.PI;
+  let radius=y*width*.88;
+  let x=cx+Math.cos(angle)*radius;
+  let py=top+y*height;
+  if(i===0)ctx.moveTo(x,py);
+  else ctx.lineTo(x,py);
+ }
+ ctx.strokeStyle="#ffcf55";
+ ctx.lineWidth=2.5;
+ ctx.shadowBlur=18;
+ ctx.shadowColor="#ffc044";
+ ctx.stroke();
+ ctx.shadowBlur=0;
+
+ // Новогодние игрушки
+ for(let i=0;i<45;i++){
+  let y=(i+.5)/45;
+  let angle=y*9*Math.PI;
+  let radius=y*width*.88;
+  let x=cx+Math.cos(angle)*radius;
+  let py=top+y*height;
+  ctx.beginPath();
+  ctx.arc(x,py,3+Math.sin(time*3+i),0,Math.PI*2);
+  ctx.fillStyle=i%2?"#ff4055":"#ffe68a";
+  ctx.shadowBlur=14;
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.fill();
+ }
+ ctx.shadowBlur=0;
+
+ // Звезда на верхушке
+ ctx.font="42px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("⭐",cx,top-5);
+
+ // Ствол
+ ctx.fillStyle="#87512b";
+ ctx.fillRect(cx-13,top+height,26,32);
+ ctx.restore();
+
+ // Заголовок
+ let header=smooth((time-5)/1.2);
+ ctx.globalAlpha=header;
+ ctx.fillStyle="#ffe7a0";
+ ctx.font="bold 23px Arial";
+ ctx.textAlign="center";
+ ctx.shadowBlur=15;
+ ctx.shadowColor="#ffc044";
+ ctx.fillText("С НОВЫМ ГОДОМ ❤️",cx,35);
+ ctx.shadowBlur=0;
+ ctx.globalAlpha=1;
+
+ // Поздравление для Лены
+ let textProgress=smooth((time-6)/2);
+ const message=[
+  "С Новым годом, Лена!",
+  "Желаю тебе успехов,",
+  "радости и счастья!",
+  "Пусть этот год принесёт",
+  "тебе уйму прекрасных",
+  "моментов ❤️"
+ ];
+
+ ctx.globalAlpha=textProgress;
+ ctx.textAlign="center";
+ ctx.font="bold 16px Arial";
+ let startY=h*.76+(1-textProgress)*35;
+
+ message.forEach((line,i)=>{
+  ctx.fillStyle=i===0?"#ffd875":"#ffffff";
+  ctx.shadowBlur=12;
+  ctx.shadowColor=i===0?"#ffbb40":"#ffffff";
+  ctx.fillText(line,cx,startY+i*25);
+ });
+ ctx.shadowBlur=0;
+ ctx.globalAlpha=1;
+
+ // Пульсирующее сердечко
+ let pulse=1+Math.sin(time*3)*.12;
+ ctx.font=`${25*pulse}px Arial`;
+ ctx.fillText("❤️",cx,h*.96);
+
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
